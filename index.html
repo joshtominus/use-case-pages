@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketing | Automate your workflows</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-artifacts" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="logo">Zapier</a>
+      <nav class="nav">
+        <a href="#">Features</a>
+        <a href="#">Integrations</a>
+        <a href="#">Pricing</a>
+        <a href="#">Use cases</a>
+      </nav>
+      <div class="header-actions">
+        <a href="#" class="btn btn-ghost">Log in</a>
+        <a href="#" class="btn btn-primary">Get started free</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="Breadcrumb" class="breadcrumb">
+      <div class="breadcrumb-inner">
+        <ol class="breadcrumb-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="#">Use cases</a></li>
+          <li aria-current="page">Marketing</li>
+        </ol>
+      </div>
+    </nav>
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>Marketing</h1>
+        <p class="hero-tagline">
+          Automate campaigns, leads, and reporting so your team can focus on strategy—not busywork.
+        </p>
+      </div>
+    </section>
+
+    <section class="intro">
+      <div class="intro-inner">
+        <p class="intro-text">
+          Connect your marketing tools into automated workflows. Browse solution areas above or filter the use cases below.
+        </p>
+      </div>
+    </section>
+
+    <section class="pills-nav" aria-label="Solution area pages and filter">
+      <div class="filters-inner">
+        <div class="pills-wrapper">
+          <button type="button" class="pills-arrow pills-arrow--left" aria-label="Scroll pills left" title="Scroll left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div id="pills" class="pills" role="navigation" aria-label="Solution area pages"></div>
+          <button type="button" class="pills-arrow pills-arrow--right" aria-label="Scroll pills right" title="Scroll right">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div id="card-filter-wrap" class="card-filter-wrap">
+          <button type="button" id="card-filter-btn" class="card-filter-btn" aria-label="Filter use cases" aria-expanded="false" aria-haspopup="listbox" aria-controls="card-filter-menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span id="card-filter-current" class="card-filter-current">All Use Cases</span>
+          </button>
+          <div id="card-filter-menu" class="card-filter-menu" role="listbox" aria-label="Filter by solution area" hidden>
+            <!-- options filled by JS -->
+          </div>
+        </div>
+        <div id="card-sort-wrap" class="card-sort-wrap">
+          <button type="button" id="card-sort-btn" class="card-sort-btn" aria-label="Sort use cases" aria-expanded="false" aria-haspopup="listbox" aria-controls="card-sort-menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+            <span id="card-sort-current" class="card-sort-current">Newest</span>
+          </button>
+          <div id="card-sort-menu" class="card-sort-menu" role="listbox" aria-label="Sort by" hidden>
+            <!-- options filled by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="use-cases" aria-label="Marketing use cases">
+      <p id="use-cases-count" class="use-cases-count" aria-live="polite"></p>
+      <div id="use-cases-grid" class="grid-inner"></div>
+      <div class="gate" aria-label="Sign up to see more">
+        <div class="gate-fade-soft" aria-hidden="true"></div>
+        <div class="gate-fade">
+          <span class="gate-fade-hint">More use cases below — sign up to unlock</span>
+          <div class="gate-content">
+            <p class="gate-message">Sign up to discover and build more use cases.</p>
+            <a href="#" class="btn btn-primary gate-cta">Sign up free</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" aria-label="Frequently asked questions">
+      <div class="faq-inner">
+        <h2 class="faq-title">Frequently asked questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-1" id="faq-trigger-1">
+              <span>What are marketing use cases?</span>
+              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-1" role="region" aria-labelledby="faq-trigger-1" hidden>
+              <p>Marketing use cases are pre-built automation workflows tailored to common marketing tasks—like syncing leads to your CRM, scheduling social posts, or sending follow-up emails. Each use case can be copied and connected to your own apps.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-2" id="faq-trigger-2">
+              <span>How do I filter use cases by solution area?</span>
+              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-2" role="region" aria-labelledby="faq-trigger-2" hidden>
+              <p>Use the filter control next to the solution area pills at the top of the page. Click the filter icon, then choose a solution area (e.g. SEO, Email Marketing) to show only use cases in that category. Select “All Use Cases” to show everything.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-3" id="faq-trigger-3">
+              <span>Do I need to connect my apps to browse use cases?</span>
+              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-3" role="region" aria-labelledby="faq-trigger-3" hidden>
+              <p>No. You can browse and filter use cases without signing in or connecting any apps. When you find one you want to run, you’ll be prompted to connect the relevant apps and turn the workflow on.</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-4" id="faq-trigger-4">
+              <span>What do the numbers on each card mean?</span>
+              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-4" role="region" aria-labelledby="faq-trigger-4" hidden>
+              <p>The first number is how many people have viewed that use case. The second is how many times the template has successfully run. The third is how many people have favorited it. Hover over each for a short description.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>© 2025. Use case pages — automation for everyone.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="faq.js"></script>
+</body>
+</html>
