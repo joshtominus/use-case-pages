@@ -135,6 +135,38 @@ const SORT_OPTIONS = [
   { value: 'favorited', label: 'Most starred' },
 ];
 
+/** Related blog posts for the carousel (image, title, description, url) */
+const RELATED_BLOG_POSTS = [
+  {
+    image: 'https://placehold.co/320x180/f5f0eb/201515?text=Automation+tips',
+    imageAlt: 'Automation tips',
+    title: '5 ways to automate repetitive tasks',
+    description: 'Save time by letting workflows handle the busywork. Here’s how to spot opportunities and get started.',
+    url: '#',
+  },
+  {
+    image: 'https://placehold.co/320x180/f5f0eb/201515?text=Getting+started',
+    imageAlt: 'Getting started',
+    title: 'Getting started with automation',
+    description: 'A quick guide to building your first workflow and connecting your tools—no code required.',
+    url: '#',
+  },
+  {
+    image: 'https://placehold.co/320x180/f5f0eb/201515?text=Use+cases',
+    imageAlt: 'Use cases',
+    title: 'How teams use automation by role',
+    description: 'See how marketing, sales, and operations teams put automation to work every day.',
+    url: '#',
+  },
+  {
+    image: 'https://placehold.co/320x180/f5f0eb/201515?text=Best+practices',
+    imageAlt: 'Best practices',
+    title: 'Best practices for reliable workflows',
+    description: 'Keep your automations running smoothly with these tips on error handling and maintenance.',
+    url: '#',
+  },
+];
+
 /** Current filter and sort (used when re-rendering grid) */
 let currentFilterSlug = 'all';
 let currentSortKey = 'newest';
@@ -349,8 +381,16 @@ function refreshGrid() {
       </article>
     `;
   });
-  cards.splice(CTA_INSERT_INDEX, 0, CTA_CARD_HTML);
-  cards.splice(DYNAMIC_MODULE_INSERT_INDEX, 0, DYNAMIC_MODULE_HTML);
+  // Insert non-card blocks in ascending index order (for 4-col layout; CSS makes them responsive)
+  const inserts = [
+    { index: CTA_INSERT_INDEX, html: CTA_CARD_HTML },
+    { index: DYNAMIC_MODULE_INSERT_INDEX, html: DYNAMIC_MODULE_HTML },
+    { index: CONTENT_BLOCK_CENTER_INSERT_INDEX, html: CONTENT_BLOCK_CENTER_HTML },
+    { index: CONTENT_BLOCK_2_INSERT_INDEX, html: CONTENT_BLOCK_2_HTML },
+    { index: CONTENT_BLOCK_3_INSERT_INDEX, html: CONTENT_BLOCK_3_HTML },
+    { index: APPS_CAROUSEL_INSERT_INDEX, html: getAppsCarouselBlockHTML() },
+  ];
+  inserts.forEach(({ index, html }) => cards.splice(index, 0, html));
   GRID_CONTAINER.innerHTML = cards.join('');
   applyFilterVisibility();
   updateUseCaseCount();
@@ -371,6 +411,7 @@ function applyFilterVisibility() {
   if (!GRID_CONTAINER) return;
   const cards = GRID_CONTAINER.querySelectorAll('.card[data-solution-area]');
   const modules = GRID_CONTAINER.querySelectorAll('.grid-dynamic-module[data-solution-area="cta"]');
+  const contentBlocks = GRID_CONTAINER.querySelectorAll('.grid-content-block[data-solution-area="cta"]');
   const showAll = currentFilterSlug === 'all';
   cards.forEach((card) => {
     const slug = card.getAttribute('data-solution-area');
@@ -379,6 +420,10 @@ function applyFilterVisibility() {
     card.style.display = match ? '' : 'none';
   });
   modules.forEach((el) => {
+    el.hidden = !showAll;
+    el.style.display = showAll ? '' : 'none';
+  });
+  contentBlocks.forEach((el) => {
     el.hidden = !showAll;
     el.style.display = showAll ? '' : 'none';
   });
@@ -642,12 +687,175 @@ const DYNAMIC_MODULE_HTML = `
   </div>
 `;
 
+/**
+ * Grid insert indices for 4-column layout (wide viewport).
+ * Row 1: 0–3 cards | Row 2: 4=CTA, 5–7 cards | Row 3: 8–11 cards | Row 4: 12=module (full)
+ * Row 5–7: 13–23 cards | Row 7: 21, 22=center block, 23, 24 | Row 8: 25–27 cards
+ * Row 9: 28–31 cards | Row 10: 32=block 2 (left 2-col), 33–35 | Row 11: 36, 37=block 3 (right 2-col), 38, 39
+ * Row 12: 40–45 cards (44,45 fill row) | Row 13: 46=apps (full), 47… | CSS: full-width blocks at 3/2/1 col.
+ */
 const CTA_INSERT_INDEX = 4;
-/** First cell of 4th row (0-based: row 1 = 0–3, row 2 = 4–7, row 3 = 8–11, row 4 = 12–15) */
 const DYNAMIC_MODULE_INSERT_INDEX = 12;
+const CONTENT_BLOCK_CENTER_INSERT_INDEX = 22;
+const CONTENT_BLOCK_2_INSERT_INDEX = 32;
+const CONTENT_BLOCK_3_INSERT_INDEX = 37;
+const APPS_CAROUSEL_INSERT_INDEX = 46;
+
+/** App names for the apps carousel block (Zapier-style integrations) */
+const APPS_FOR_CAROUSEL = [
+  { name: 'Slack', initial: 'Sl' },
+  { name: 'Gmail', initial: 'Gm' },
+  { name: 'Google Sheets', initial: 'GS' },
+  { name: 'HubSpot', initial: 'Hb' },
+  { name: 'Salesforce', initial: 'Sf' },
+  { name: 'Mailchimp', initial: 'Mc' },
+  { name: 'Stripe', initial: 'St' },
+  { name: 'Notion', initial: 'No' },
+  { name: 'Airtable', initial: 'At' },
+  { name: 'Asana', initial: 'As' },
+  { name: 'Trello', initial: 'Tr' },
+  { name: 'Dropbox', initial: 'Db' },
+  { name: 'Zoom', initial: 'Zm' },
+  { name: 'Calendly', initial: 'Cl' },
+  { name: 'Typeform', initial: 'Tf' },
+  { name: 'Intercom', initial: 'Ic' },
+  { name: 'Zendesk', initial: 'Zd' },
+  { name: 'Meta Ads', initial: 'Ma' },
+  { name: 'Google Ads', initial: 'Ga' },
+  { name: 'LinkedIn', initial: 'Li' },
+];
+
+function getAppsCarouselBlockHTML() {
+  const itemHtml = (app, colorIndex) =>
+    `<span class="content-block-apps-icon content-block-apps-icon--color-${colorIndex}" title="${app.name}" aria-hidden="true"><span class="content-block-apps-icon-initial">${app.initial}</span></span>`;
+  const trackContent = [...APPS_FOR_CAROUSEL, ...APPS_FOR_CAROUSEL]
+    .map((app, i) => itemHtml(app, i % APPS_FOR_CAROUSEL.length))
+    .join('');
+  return `
+  <div class="grid-content-block grid-content-block--full grid-content-block-apps" data-solution-area="cta" aria-label="Apps we support">
+    <div class="content-block-apps-carousel content-block-apps-carousel--left" aria-hidden="true">
+      <div class="content-block-apps-carousel-track">${trackContent}</div>
+    </div>
+    <div class="content-block-apps-cta">
+      <h2 class="content-block-apps-cta-title">Use cases for your stack</h2>
+      <p class="content-block-apps-cta-copy">Find workflows built for the apps you already use. Connect your tools and run use cases tailored to your tech stack.</p>
+      <a href="#filter-by-app" class="btn btn-primary content-block-apps-cta-btn">Browse use cases by app</a>
+    </div>
+    <div class="content-block-apps-carousel content-block-apps-carousel--right" aria-hidden="true">
+      <div class="content-block-apps-carousel-track">${trackContent}</div>
+    </div>
+  </div>`;
+}
+
+/** Center-aligned 2-col block: 2 rows above first 2-col block; 3 columns of icon, header, body */
+const CONTENT_BLOCK_CENTER_HTML =
+  '<div class="grid-content-block grid-content-block--2col grid-content-block--2col-center" data-solution-area="cta" aria-label="Contextual content">' +
+  '<div class="content-block-triple">' +
+  '<div class="content-block-triple-grid">' +
+  '<div class="content-block-triple-item">' +
+  '<span class="content-block-triple-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>' +
+  '<h3 class="content-block-triple-heading">Leads</h3>' +
+  '<p class="content-block-triple-text">Capture and route leads from forms, ads, and landing pages into your CRM automatically. Notify the right rep by territory or round-robin, and keep contact data in sync across tools—no manual handoffs or copy-paste.</p>' +
+  '</div>' +
+  '<div class="content-block-triple-item">' +
+  '<span class="content-block-triple-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>' +
+  '<h3 class="content-block-triple-heading">Reports</h3>' +
+  '<p class="content-block-triple-text">Keep dashboards and reports up to date by syncing data from your tools on a schedule or when events happen. Pull from ads, web, email, and CRM into one view so stakeholders get the numbers they need without manual exports.</p>' +
+  '</div>' +
+  '<div class="content-block-triple-item">' +
+  '<span class="content-block-triple-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>' +
+  '<h3 class="content-block-triple-heading">Content</h3>' +
+  '<p class="content-block-triple-text">Publish and schedule content across channels from one workflow so your calendar and assets stay in sync. Create once and push to social, email, and your CMS—or trigger posts when new blog or product launches go live.</p>' +
+  '</div>' +
+  '</div></div></div>';
+
+/** Second content block: 2 columns wide, contextual copy for marketing automation (LLM-friendly structure) */
+const CONTENT_BLOCK_2_HTML = `
+  <div class="grid-content-block grid-content-block--2col" data-solution-area="cta" aria-label="Contextual content">
+    <section class="content-block-inline" aria-labelledby="content-block-2-title">
+      <h2 id="content-block-2-title" class="content-block-inline-title">How to get the most from marketing use cases</h2>
+      <p class="content-block-inline-intro">Use cases are pre-built workflows that connect your marketing tools. They help you automate repetitive tasks so your team can focus on strategy and creativity.</p>
+      <h3 class="content-block-inline-heading">What you can do with these use cases</h3>
+      <ul class="content-block-inline-list">
+        <li>Start from a template and customize triggers, filters, and actions to fit your stack.</li>
+        <li>Run workflows on a schedule (e.g. daily reports) or in real time (e.g. new lead → CRM and Slack).</li>
+        <li>Combine multiple apps in one workflow so data flows between your CRM, email tool, ads platform, and more.</li>
+      </ul>
+      <h3 class="content-block-inline-heading">Who this is for</h3>
+      <p class="content-block-inline-para">Marketing ops, demand gen, and growth teams that want to reduce manual work and keep systems in sync without writing code.</p>
+    </section>
+  </div>
+`;
+
+/** Third content block: 2 columns wide, right-aligned, image + text layout */
+const CONTENT_BLOCK_3_HTML = `
+  <div class="grid-content-block grid-content-block--2col grid-content-block--2col-right" data-solution-area="cta" aria-label="Contextual content">
+    <div class="content-block-with-media">
+      <div class="content-block-with-media-text">
+        <h2 id="content-block-3-title" class="content-block-inline-title">Scale your marketing without scaling headcount</h2>
+        <p class="content-block-inline-intro">Automation handles the repeatable work so your team can own strategy, creative, and optimization. See how teams use connected workflows to move faster.</p>
+        <ul class="content-block-inline-list">
+          <li>Sync leads and campaigns across tools automatically.</li>
+          <li>Trigger follow-ups and reports on a schedule or when events happen.</li>
+          <li>Keep dashboards and spreadsheets updated without manual exports.</li>
+        </ul>
+      </div>
+      <div class="content-block-with-media-figure">
+        <img src="https://placehold.co/400x240/f5f0eb/201515?text=Marketing+automation" alt="Marketing teams using connected workflows" width="400" height="240" class="content-block-media-img" loading="lazy" />
+      </div>
+    </div>
+  </div>
+`;
 
 function renderCards() {
   refreshGrid();
+}
+
+/** Render related blog cards into the carousel track */
+function renderBlogCarousel() {
+  const track = document.getElementById('blog-carousel-track');
+  if (!track || !RELATED_BLOG_POSTS.length) return;
+  track.innerHTML = RELATED_BLOG_POSTS.map(
+    (post) => `
+    <article class="blog-card">
+      <a href="${escapeHtml(post.url)}" class="blog-card-link">
+        <img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.imageAlt)}" class="blog-card-img" width="320" height="180" loading="lazy" />
+        <h3 class="blog-card-title">${escapeHtml(post.title)}</h3>
+        <p class="blog-card-description">${escapeHtml(post.description)}</p>
+      </a>
+    </article>
+  `
+  ).join('');
+}
+
+/** Init blog carousel scroll and arrow state */
+function initBlogCarousel() {
+  const wrapper = document.querySelector('.blog-carousel-wrapper');
+  const track = document.getElementById('blog-carousel-track');
+  const leftArrow = wrapper?.querySelector('.blog-carousel-arrow--left');
+  const rightArrow = wrapper?.querySelector('.blog-carousel-arrow--right');
+  if (!track || !leftArrow || !rightArrow) return;
+  const cardWidth = 360;
+  const gap = 24;
+  const scrollStep = cardWidth + gap;
+  function updateState() {
+    const { scrollLeft, scrollWidth, clientWidth } = track;
+    const atStart = scrollLeft <= 1;
+    const atEnd = scrollWidth - clientWidth <= 1 || scrollLeft >= scrollWidth - clientWidth - 1;
+    track.classList.toggle('blog-carousel-track--at-start', atStart);
+    track.classList.toggle('blog-carousel-track--at-end', atEnd);
+    leftArrow.disabled = atStart;
+    rightArrow.disabled = atEnd;
+  }
+  leftArrow.addEventListener('click', () => {
+    track.scrollBy({ left: -scrollStep, behavior: 'smooth' });
+  });
+  rightArrow.addEventListener('click', () => {
+    track.scrollBy({ left: scrollStep, behavior: 'smooth' });
+  });
+  track.addEventListener('scroll', updateState);
+  window.addEventListener('resize', updateState);
+  updateState();
 }
 
 function init() {
@@ -655,6 +863,8 @@ function init() {
   renderCardFilterMenu();
   renderSortMenu();
   renderCards();
+  renderBlogCarousel();
+  initBlogCarousel();
   if (GRID_CONTAINER) {
     GRID_CONTAINER.addEventListener('click', (e) => {
       const shareBtn = e.target.closest('.card-share-btn');
@@ -664,13 +874,6 @@ function init() {
         const uc = USE_CASES.find((u) => u.id === id);
         if (uc) shareUseCase(uc);
         return;
-      }
-      const learnMoreLink = e.target.closest('.card-cta-secondary');
-      if (learnMoreLink) {
-        e.preventDefault();
-        const id = learnMoreLink.getAttribute('data-use-case-id');
-        const uc = USE_CASES.find((u) => u.id === id);
-        if (uc) openLearnMoreModal(uc);
       }
     });
   }
