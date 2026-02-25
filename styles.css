@@ -178,7 +178,7 @@ main {
 .breadcrumb {
   flex-shrink: 0;
   padding: var(--space-xl) var(--space-xl) 0;
-  background: var(--color-bg-hero);
+  background: var(--color-bg);
 }
 
 .breadcrumb-inner {
@@ -228,7 +228,7 @@ main {
 /* Hero - narrow */
 .hero {
   flex-shrink: 0;
-  background: var(--color-bg-hero);
+  background: var(--color-bg);
   padding: var(--space-2xl) var(--space-xl);
 }
 
@@ -238,8 +238,18 @@ main {
   text-align: center;
 }
 
+.hero-label {
+  margin: 0 0 -0.14em;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-text-muted);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
 .hero h1 {
-  margin: 0 0 var(--space-md);
+  margin: -0.15em 0 var(--space-md);
   font-size: clamp(2.25rem, 5vw, 3.5rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -255,6 +265,40 @@ main {
   font-size: 1.25rem;
   color: var(--color-text-muted);
   font-weight: 400;
+}
+
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+}
+
+.hero-cta {
+  text-decoration: none;
+}
+
+.hero-cta:hover {
+  text-decoration: none;
+}
+
+.hero-cta-secondary {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--earth);
+  background: transparent;
+  border: 1px solid rgba(32, 21, 21, 0.2);
+  text-decoration: none;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.hero-cta-secondary:hover {
+  color: var(--earth);
+  background: rgba(32, 21, 21, 0.06);
+  border-color: rgba(32, 21, 21, 0.3);
+  text-decoration: none;
 }
 
 /* Intro - narrow */
@@ -497,7 +541,7 @@ main {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  /* Fade edges so pills are only visible when fully in view (no cut-off pills) */
+  /* Fade edges when there is overflow in that direction (updated by JS for at-start/at-end) */
   mask-image: linear-gradient(
     to right,
     transparent 0,
@@ -514,6 +558,44 @@ main {
   );
   mask-size: 100% 100%;
   -webkit-mask-size: 100% 100%;
+}
+
+/* No left fade when scrolled all the way left */
+.pills.pills--at-start {
+  mask-image: linear-gradient(
+    to right,
+    black 0,
+    black calc(100% - 2rem),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    black 0,
+    black calc(100% - 2rem),
+    transparent 100%
+  );
+}
+
+/* No right fade when scrolled all the way right */
+.pills.pills--at-end {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 2rem,
+    black 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 2rem,
+    black 100%
+  );
+}
+
+/* No fade on either edge when at both ends (e.g. no overflow) */
+.pills.pills--at-start.pills--at-end {
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 
 .pills::-webkit-scrollbar {
@@ -774,16 +856,81 @@ main {
   color: var(--color-text-muted);
 }
 
-.card-link {
-  font-size: 0.875rem;
-  font-weight: 600;
-  display: inline-flex;
+.card-actions {
+  display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: auto;
+  flex-wrap: wrap;
 }
 
-.card-link:hover {
+.card-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.card-cta-primary {
+  flex-shrink: 0;
   text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.card-cta-primary:hover {
+  text-decoration: none;
+}
+
+.card-cta-secondary {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid rgba(32, 21, 21, 0.15);
+  text-decoration: none;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.card-cta-secondary:hover {
+  color: var(--earth);
+  background: rgba(32, 21, 21, 0.06);
+  border-color: rgba(32, 21, 21, 0.25);
+  text-decoration: none;
+}
+
+.card-share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid rgba(32, 21, 21, 0.12);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+
+.card-share-btn:hover {
+  color: var(--earth);
+  background: rgba(32, 21, 21, 0.06);
+  border-color: rgba(32, 21, 21, 0.2);
+}
+
+.card-share-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 79, 0, 0.25);
+}
+
+.card-share-icon {
+  flex-shrink: 0;
 }
 
 /* Card pill = solution area tag on each card (width fits text only) */
@@ -1132,4 +1279,290 @@ main {
   .grid-inner {
     grid-template-columns: 1fr;
   }
+}
+
+/* Learn more modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  overflow-y: auto;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(32, 21, 21, 0.4);
+  cursor: pointer;
+}
+
+.modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 2 * var(--space-xl));
+  background: white;
+  border-radius: var(--card-radius);
+  box-shadow: 0 24px 48px rgba(32, 21, 21, 0.15);
+  border: 1px solid rgba(32, 21, 21, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-close {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+  z-index: 1;
+}
+
+.modal-close:hover {
+  color: var(--earth);
+  background: rgba(32, 21, 21, 0.06);
+}
+
+.modal-content {
+  padding: var(--space-xl);
+  padding-top: var(--space-2xl);
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.modal-pill {
+  display: inline-block;
+  width: fit-content;
+  margin-bottom: var(--space-sm);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 6px;
+}
+
+.modal-title {
+  margin: 0 0 var(--space-md);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--earth);
+  line-height: 1.25;
+}
+
+.modal-copy {
+  margin: 0 0 var(--space-lg);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.modal-copy-intro {
+  margin: 0 0 var(--space-md);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--color-text);
+}
+
+.modal-copy-heading {
+  margin: var(--space-lg) 0 var(--space-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--earth);
+  line-height: 1.3;
+}
+
+.modal-copy-heading:first-child {
+  margin-top: 0;
+}
+
+.modal-copy-list {
+  margin: 0 0 var(--space-md);
+  padding-left: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.modal-copy-list li {
+  margin-bottom: 0.35rem;
+}
+
+.modal-copy-list li:last-child {
+  margin-bottom: 0;
+}
+
+.modal-social-proof {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.modal-social-proof .modal-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.modal-social-proof .modal-metric-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.modal-build-cta {
+  display: inline-block;
+  margin-bottom: var(--space-xl);
+  text-decoration: none;
+}
+
+.modal-build-cta:hover {
+  text-decoration: none;
+}
+
+.modal-carousel-title {
+  margin: 0 0 var(--space-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--earth);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.modal-carousel-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.modal-carousel-arrow {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: rgba(32, 21, 21, 0.06);
+  border: 1px solid rgba(32, 21, 21, 0.12);
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.modal-carousel-arrow:hover:not(:disabled) {
+  background: rgba(32, 21, 21, 0.1);
+  color: var(--earth);
+  border-color: rgba(32, 21, 21, 0.2);
+}
+
+.modal-carousel-arrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.modal-carousel-track {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-md);
+  overflow-x: auto;
+  padding-bottom: var(--space-sm);
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  mask-image: linear-gradient(to right, transparent 0, black 2rem, black calc(100% - 2rem), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 2rem, black calc(100% - 2rem), transparent 100%);
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+
+.modal-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.modal-carousel-track.modal-carousel-track--at-start {
+  mask-image: linear-gradient(to right, black 0, black calc(100% - 2rem), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0, black calc(100% - 2rem), transparent 100%);
+}
+
+.modal-carousel-track.modal-carousel-track--at-end {
+  mask-image: linear-gradient(to right, transparent 0, black 2rem, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 2rem, black 100%);
+}
+
+.modal-carousel-track.modal-carousel-track--at-start.modal-carousel-track--at-end {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.modal-template-card {
+  flex: 0 0 200px;
+  scroll-snap-align: start;
+  padding: var(--space-md);
+  background: rgba(32, 21, 21, 0.04);
+  border: 1px solid rgba(32, 21, 21, 0.08);
+  border-radius: var(--card-radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.modal-template-card-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--earth);
+  line-height: 1.3;
+}
+
+.modal-template-card-copy {
+  margin: 0;
+  flex: 1;
+  min-height: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.modal-template-card-build {
+  margin-top: auto;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.modal-template-card-build:hover {
+  text-decoration: none;
 }

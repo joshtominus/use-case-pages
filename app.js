@@ -19,9 +19,47 @@ const SOLUTION_AREAS = [
 ];
 
 const USE_CASES = [
-  { id: 'uc-1', title: 'Rank tracking and keyword alerts', copy: 'Get notified when rankings change or keywords hit targets so you can act without running manual reports.', solutionArea: 'seo' },
-  { id: 'uc-2', title: 'Site health and crawl alerts', copy: 'Automate monitoring so broken links, redirects, and index issues surface in one place and trigger follow-up tasks.', solutionArea: 'seo' },
-  { id: 'uc-3', title: 'Lead routing and assignment', copy: 'Route and score leads automatically so the right rep gets notified and your CRM stays in sync with forms and ads.', solutionArea: 'lead-management' },
+  {
+    id: 'uc-1',
+    title: 'Rank tracking and keyword alerts',
+    copy: 'Get notified when rankings change or keywords hit targets so you can act without running manual reports.',
+    solutionArea: 'seo',
+    details: {
+      intro: 'Get notified when rankings change or keywords hit targets so you can act without running manual reports. This use case helps SEO and content teams stay on top of SERP movements and take action quickly.',
+      sections: [
+        { title: 'What you get', items: ['Automatic rank checks for your target keywords at a schedule you choose', 'Alerts when positions change beyond a threshold (e.g. drop out of top 10)', 'Option to pipe data into Slack, email, or a spreadsheet for reporting'] },
+        { title: 'How it works', items: ['Connect your rank-tracking or SEO tool (e.g. Ahrefs, SEMrush, or a custom source)', 'Trigger on a schedule or when the tool reports new data', 'Filter by keyword group, URL, or change magnitude and notify the right people'] },
+        { title: 'Best for', items: ['SEO teams', 'Content strategists', 'Agencies managing multiple sites'] },
+      ],
+    },
+  },
+  {
+    id: 'uc-2',
+    title: 'Site health and crawl alerts',
+    copy: 'Automate monitoring so broken links, redirects, and index issues surface in one place and trigger follow-up tasks.',
+    solutionArea: 'seo',
+    details: {
+      intro: 'Automate monitoring so broken links, redirects, and index issues surface in one place and trigger follow-up tasks. Reduces the chance of issues going unnoticed until they impact traffic or conversions.',
+      sections: [
+        { title: 'What you get', items: ['Alerts when crawl or site-audit tools find new errors (broken links, redirect chains, index blobs)', 'Summary reports delivered to Slack, email, or a doc on a schedule', 'Optional creation of tasks or tickets when critical issues are found'] },
+        { title: 'How it works', items: ['Trigger from your crawl/SEO platform when a crawl completes or when error count exceeds a threshold', 'Map findings into a consistent format (URL, issue type, severity)', 'Notify owners, post to a channel, or create follow-up tasks automatically'] },
+      ],
+    },
+  },
+  {
+    id: 'uc-3',
+    title: 'Lead routing and assignment',
+    copy: 'Route and score leads automatically so the right rep gets notified and your CRM stays in sync with forms and ads.',
+    solutionArea: 'lead-management',
+    details: {
+      intro: 'Route and score leads automatically so the right rep gets notified and your CRM stays in sync with forms and ads. Ensures no lead sits unassigned and that routing rules (round-robin, territory, score) are applied consistently.',
+      sections: [
+        { title: 'What you get', items: ['New leads from forms, ads, or other sources created as contacts/leads in your CRM', 'Automatic assignment by round-robin, territory, or lead score', 'Notifications in Slack or email to the assigned rep with key fields and link to the record'] },
+        { title: 'How it works', items: ['Trigger when a form is submitted, a new row is added to a sheet, or an ad platform sends a lead', 'Enrich or score the lead (optional) using your CRM or another tool', 'Create or update the CRM record and assign owner; then notify the rep'] },
+        { title: 'Best for', items: ['Sales ops', 'SDR teams', 'Marketing operations managing form-to-CRM flow'] },
+      ],
+    },
+  },
   { id: 'uc-4', title: 'Never let a lead go cold', copy: 'Trigger follow-up sequences when leads go idle, and keep contact data consistent across your tools.', solutionArea: 'lead-management' },
   { id: 'uc-5', title: 'Publish content across channels', copy: 'Schedule and publish to multiple channels from one workflow so your calendar and assets stay in sync.', solutionArea: 'content-marketing' },
   { id: 'uc-6', title: 'Repurpose content into new formats', copy: 'Turn blog posts into social snippets, newsletters, or briefs and push them to the right tools automatically.', solutionArea: 'content-marketing' },
@@ -87,6 +125,8 @@ const CARD_FILTER_MENU = document.getElementById('card-filter-menu');
 const CARD_SORT_BTN = document.getElementById('card-sort-btn');
 const CARD_SORT_MENU = document.getElementById('card-sort-menu');
 const GRID_CONTAINER = document.getElementById('use-cases-grid');
+const LEARN_MORE_MODAL = document.getElementById('learn-more-modal');
+const LEARN_MORE_MODAL_CONTENT = document.getElementById('learn-more-modal-content');
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest' },
@@ -131,6 +171,15 @@ function renderPills() {
     rightArrow.disabled = scrollLeft >= scrollWidth - clientWidth - 2;
   }
 
+  function updatePillsEdgeMask() {
+    if (!PILLS_CONTAINER) return;
+    const { scrollLeft, scrollWidth, clientWidth } = PILLS_CONTAINER;
+    const atStart = scrollLeft <= 1;
+    const atEnd = scrollWidth - clientWidth <= 1 || scrollLeft >= scrollWidth - clientWidth - 1;
+    PILLS_CONTAINER.classList.toggle('pills--at-start', atStart);
+    PILLS_CONTAINER.classList.toggle('pills--at-end', atEnd);
+  }
+
   leftArrow?.addEventListener('click', (e) => {
     e.preventDefault();
     PILLS_CONTAINER.scrollBy({ left: -scrollStep, behavior: 'smooth' });
@@ -139,8 +188,16 @@ function renderPills() {
     e.preventDefault();
     PILLS_CONTAINER.scrollBy({ left: scrollStep, behavior: 'smooth' });
   });
-  PILLS_CONTAINER.addEventListener('scroll', updateArrowState);
+  PILLS_CONTAINER.addEventListener('scroll', () => {
+    updateArrowState();
+    updatePillsEdgeMask();
+  });
+  window.addEventListener('resize', () => {
+    updateArrowState();
+    updatePillsEdgeMask();
+  });
   updateArrowState();
+  updatePillsEdgeMask();
 }
 
 function renderCardFilterMenu() {
@@ -280,7 +337,15 @@ function refreshGrid() {
             ${formatCount(proof.favorited)}
           </span>
         </div>
-        <a href="#${uc.id}" class="card-link">Automate this →</a>
+        <div class="card-actions">
+          <div class="card-ctas">
+            <a href="#build/${uc.id}" class="btn btn-primary card-cta-primary" data-use-case-id="${uc.id}" title="Get help building this (sign in required if not logged in)">Build this</a>
+            <a href="#${uc.id}/details" class="btn card-cta-secondary" data-use-case-id="${uc.id}">Learn more</a>
+          </div>
+          <button type="button" class="card-share-btn" aria-label="Share this use case" title="Share" data-use-case-id="${uc.id}">
+            <svg class="card-share-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </button>
+        </div>
       </article>
     `;
   });
@@ -317,6 +382,174 @@ function applyFilterVisibility() {
     el.hidden = !showAll;
     el.style.display = showAll ? '' : 'none';
   });
+}
+
+/** Render use case details (intro + sections with bullets) to HTML. LLM-friendly structure. */
+function renderDetailsHtml(details) {
+  if (!details || !details.sections || !details.sections.length) return '';
+  let html = '';
+  if (details.intro) {
+    html += `<p class="modal-copy-intro">${escapeHtml(details.intro)}</p>`;
+  }
+  details.sections.forEach((section) => {
+    html += `<h3 class="modal-copy-heading">${escapeHtml(section.title)}</h3>`;
+    if (section.items && section.items.length) {
+      html += '<ul class="modal-copy-list">';
+      section.items.forEach((item) => {
+        html += `<li>${escapeHtml(item)}</li>`;
+      });
+      html += '</ul>';
+    }
+  });
+  return html;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+/** Deterministic template language: "When X happens in [App], do Y in [App]" */
+const TEMPLATE_TRIGGERS = [
+  'a new row is added',
+  'rankings update',
+  'a form is submitted',
+  'a lead is created',
+  'a campaign completes',
+  'a file is uploaded',
+  'a deal stage changes',
+  'an event is scheduled',
+];
+const TEMPLATE_ACTIONS = [
+  'post a summary to Slack',
+  'create a lead in HubSpot',
+  'send an email in Mailchimp',
+  'add a row in Google Sheets',
+  'create a task in Notion',
+  'update a record in Airtable',
+  'notify the team in Slack',
+  'trigger a workflow',
+];
+const TEMPLATE_SOURCE_APPS = ['Google Sheets', 'Typeform', 'Ahrefs', 'HubSpot', 'Stripe', 'Calendly', 'Slack', 'Airtable'];
+const TEMPLATE_DEST_APPS = ['Slack', 'HubSpot', 'Mailchimp', 'Google Sheets', 'Notion', 'Airtable', 'Salesforce', 'Zendesk'];
+
+function getMockTemplatesForUseCase(uc) {
+  const seed = parseInt(uc.id.replace(/\D/g, '') || '0', 10) % 100;
+  return [0, 1, 2, 3].map((i) => {
+    const n = seed + i;
+    const trigger = TEMPLATE_TRIGGERS[n % TEMPLATE_TRIGGERS.length];
+    const action = TEMPLATE_ACTIONS[n % TEMPLATE_ACTIONS.length];
+    const sourceApp = TEMPLATE_SOURCE_APPS[(n + i) % TEMPLATE_SOURCE_APPS.length];
+    const destApp = TEMPLATE_DEST_APPS[(n + i + 1) % TEMPLATE_DEST_APPS.length];
+    const title = `When ${trigger} in ${sourceApp}, ${action} in ${destApp}`;
+    return {
+      id: `t-${uc.id}-${i}`,
+      title,
+      copy: `Trigger: ${sourceApp}. Action: ${destApp}.`,
+    };
+  });
+}
+
+function openLearnMoreModal(uc) {
+  if (!LEARN_MORE_MODAL || !LEARN_MORE_MODAL_CONTENT) return;
+  const areaSlug = uc.solutionArea;
+  const areaLabel = getAreaBySlug(areaSlug)?.label || areaSlug;
+  const proof = getMockSocialProof(uc.id);
+  const templates = getMockTemplatesForUseCase(uc);
+  const detailsHtml = uc.details ? renderDetailsHtml(uc.details) : '';
+  const fallbackCopy = `<p class="modal-copy-intro">${escapeHtml(uc.copy)}</p><p class="modal-copy-intro">Explore the templates below to see how others have built this use case and adapt them to your stack.</p>`;
+  const copyBlock = detailsHtml || fallbackCopy;
+  LEARN_MORE_MODAL_CONTENT.innerHTML = `
+    <div class="modal-content-inner card--${areaSlug}">
+      <span class="card-pill">${areaLabel}</span>
+      <h2 id="modal-title" class="modal-title">${escapeHtml(uc.title)}</h2>
+      <div class="modal-copy">${copyBlock}</div>
+      <div class="modal-social-proof" aria-label="Use case engagement">
+        <span class="modal-metric"><svg class="modal-metric-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> ${formatCount(proof.views)} views</span>
+        <span class="modal-metric"><svg class="modal-metric-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ${formatCount(proof.runs)} runs</span>
+        <span class="modal-metric"><svg class="modal-metric-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> ${formatCount(proof.favorited)} favorited</span>
+      </div>
+      <a href="#build/${uc.id}" class="btn btn-primary modal-build-cta">Build this</a>
+      <p class="modal-carousel-title">Templates</p>
+      <div class="modal-carousel-wrapper">
+        <button type="button" class="modal-carousel-arrow modal-carousel-arrow--left" aria-label="Scroll templates left" title="Scroll left">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="modal-carousel-track" aria-label="Template cards">
+          ${templates.map((t) => `
+            <div class="modal-template-card">
+              <h3 class="modal-template-card-title">${escapeHtml(t.title)}</h3>
+              <p class="modal-template-card-copy">${escapeHtml(t.copy)}</p>
+              <a href="#build/${t.id}" class="btn btn-primary modal-template-card-build">Build</a>
+            </div>
+          `).join('')}
+        </div>
+        <button type="button" class="modal-carousel-arrow modal-carousel-arrow--right" aria-label="Scroll templates right" title="Scroll right">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  `;
+  LEARN_MORE_MODAL.hidden = false;
+  LEARN_MORE_MODAL.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  initModalCarousel();
+}
+
+function initModalCarousel() {
+  const wrapper = LEARN_MORE_MODAL_CONTENT?.querySelector('.modal-carousel-wrapper');
+  const track = wrapper?.querySelector('.modal-carousel-track');
+  const leftArrow = wrapper?.querySelector('.modal-carousel-arrow--left');
+  const rightArrow = wrapper?.querySelector('.modal-carousel-arrow--right');
+  if (!track || !leftArrow || !rightArrow) return;
+  const scrollStep = 216;
+  function updateCarouselState() {
+    const { scrollLeft, scrollWidth, clientWidth } = track;
+    const atStart = scrollLeft <= 1;
+    const atEnd = scrollWidth - clientWidth <= 1 || scrollLeft >= scrollWidth - clientWidth - 1;
+    track.classList.toggle('modal-carousel-track--at-start', atStart);
+    track.classList.toggle('modal-carousel-track--at-end', atEnd);
+    leftArrow.disabled = atStart;
+    rightArrow.disabled = atEnd;
+  }
+  leftArrow.addEventListener('click', () => {
+    track.scrollBy({ left: -scrollStep, behavior: 'smooth' });
+  });
+  rightArrow.addEventListener('click', () => {
+    track.scrollBy({ left: scrollStep, behavior: 'smooth' });
+  });
+  track.addEventListener('scroll', updateCarouselState);
+  window.addEventListener('resize', updateCarouselState);
+  updateCarouselState();
+}
+
+function closeLearnMoreModal() {
+  if (!LEARN_MORE_MODAL) return;
+  LEARN_MORE_MODAL.hidden = true;
+  LEARN_MORE_MODAL.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+/** Share use case via Web Share API or copy link fallback */
+function shareUseCase(uc) {
+  const url = `${window.location.origin}${window.location.pathname}#${uc.id}`;
+  const title = uc.title;
+  const text = `${uc.title} – ${uc.copy}`;
+  if (navigator.share) {
+    navigator.share({ title, text, url }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(url).then(() => {
+      if (typeof document.querySelector('.card-share-btn') !== 'undefined') {
+        const btn = document.querySelector(`.card-share-btn[data-use-case-id="${uc.id}"]`);
+        if (btn) {
+          const prev = btn.getAttribute('aria-label');
+          btn.setAttribute('aria-label', 'Link copied');
+          setTimeout(() => btn.setAttribute('aria-label', prev), 2000);
+        }
+      }
+    }).catch(() => {});
+  }
 }
 
 
@@ -422,6 +655,34 @@ function init() {
   renderCardFilterMenu();
   renderSortMenu();
   renderCards();
+  if (GRID_CONTAINER) {
+    GRID_CONTAINER.addEventListener('click', (e) => {
+      const shareBtn = e.target.closest('.card-share-btn');
+      if (shareBtn) {
+        e.preventDefault();
+        const id = shareBtn.getAttribute('data-use-case-id');
+        const uc = USE_CASES.find((u) => u.id === id);
+        if (uc) shareUseCase(uc);
+        return;
+      }
+      const learnMoreLink = e.target.closest('.card-cta-secondary');
+      if (learnMoreLink) {
+        e.preventDefault();
+        const id = learnMoreLink.getAttribute('data-use-case-id');
+        const uc = USE_CASES.find((u) => u.id === id);
+        if (uc) openLearnMoreModal(uc);
+      }
+    });
+  }
+  if (LEARN_MORE_MODAL) {
+    const overlay = LEARN_MORE_MODAL.querySelector('.modal-overlay');
+    const closeBtn = LEARN_MORE_MODAL.querySelector('.modal-close');
+    if (overlay) overlay.addEventListener('click', closeLearnMoreModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeLearnMoreModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && LEARN_MORE_MODAL && !LEARN_MORE_MODAL.hidden) closeLearnMoreModal();
+    });
+  }
 }
 
 if (document.readyState === 'loading') {

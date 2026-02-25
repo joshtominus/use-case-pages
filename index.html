@@ -39,10 +39,15 @@
     </nav>
     <section class="hero">
       <div class="hero-inner">
-        <h1>Marketing</h1>
+        <p class="hero-label">Marketing Automations & Use Cases</p>
+        <h1>Automate your marketing workflows</h1>
         <p class="hero-tagline">
           Automate campaigns, leads, and reporting so your team can focus on strategy—not busywork.
         </p>
+        <div class="hero-ctas">
+          <a href="#" class="btn btn-primary hero-cta">Sign up free</a>
+          <a href="#use-cases" class="btn hero-cta-secondary">Discover use cases</a>
+        </div>
       </div>
     </section>
 
@@ -86,7 +91,7 @@
       </div>
     </section>
 
-    <section class="use-cases" aria-label="Marketing use cases">
+    <section id="use-cases" class="use-cases" aria-label="Marketing use cases">
       <p id="use-cases-count" class="use-cases-count" aria-live="polite"></p>
       <div id="use-cases-grid" class="grid-inner"></div>
       <div class="gate" aria-label="Sign up to see more">
@@ -151,6 +156,14 @@
       <p>© 2025. Use case pages — automation for everyone.</p>
     </div>
   </footer>
+
+  <div id="learn-more-modal" class="modal" aria-hidden="true" hidden>
+    <div class="modal-overlay" aria-label="Close"></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" aria-label="Close modal">&times;</button>
+      <div id="learn-more-modal-content" class="modal-content"></div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
   <script src="faq.js"></script>
