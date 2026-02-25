@@ -1,8 +1,9 @@
 (function () {
-  const triggers = document.querySelectorAll('.faq-trigger');
-  const items = document.querySelectorAll('.faq-item');
+  function initFaq() {
+    const triggers = document.querySelectorAll('.faq-trigger');
+    const items = document.querySelectorAll('.faq-item');
 
-  triggers.forEach((trigger) => {
+    triggers.forEach((trigger) => {
     trigger.addEventListener('click', () => {
       const item = trigger.closest('.faq-item');
       const panel = document.getElementById(trigger.getAttribute('aria-controls'));
@@ -26,4 +27,11 @@
       }
     });
   });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFaq);
+  } else {
+    initFaq();
+  }
 })();
