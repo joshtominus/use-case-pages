@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marketing | Automate your workflows</title>
+  <title>Use cases | Find the right workflow for your team</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
@@ -18,7 +18,7 @@
         <a href="#">Features</a>
         <a href="#">Integrations</a>
         <a href="#">Pricing</a>
-        <a href="#">Use cases</a>
+        <a href="./">Use cases</a>
       </nav>
       <div class="header-actions">
         <a href="#" class="btn btn-ghost">Log in</a>
@@ -28,154 +28,105 @@
   </header>
 
   <main>
-    <nav aria-label="Breadcrumb" class="breadcrumb">
+    <nav aria-label="Breadcrumb" class="breadcrumb breadcrumb--dark">
       <div class="breadcrumb-inner">
         <ol class="breadcrumb-list">
           <li><a href="/">Home</a></li>
-          <li><a href="#">Use cases</a></li>
-          <li aria-current="page">Marketing</li>
+          <li aria-current="page">Use cases</li>
         </ol>
       </div>
     </nav>
-    <section class="hero">
-      <div class="hero-inner">
-        <p class="hero-label">Marketing Automations & Use Cases</p>
-        <h1>Automate your marketing workflows</h1>
-        <p class="hero-tagline">
-          Automate campaigns, leads, and reporting so your team can focus on strategy—not busywork.
+    <section class="hero hero--dark">
+      <div class="hero-inner hero--dark-inner">
+        <h1 class="hero--dark-title">
+          <span class="hero-headline-line">Use cases for every team.</span><br>
+          <span class="hero-headline-line hero-headline-line--accent">Find yours in minutes.</span>
+        </h1>
+        <p class="hero--dark-tagline">
+          Browse ready-to-use use cases by role, industry, and solution — no coding required.
         </p>
         <div class="hero-ctas">
-          <a href="#" class="btn btn-primary hero-cta">Sign up free</a>
-          <a href="#use-cases" class="btn hero-cta-secondary">Discover use cases</a>
+          <a href="#" class="btn btn-primary hero-cta hero--dark-cta-primary">Sign up free</a>
+          <a href="#roles-grid-heading" class="btn hero--dark-cta-secondary">Browse by role</a>
+        </div>
+        <div class="hero--dark-stats" aria-label="Platform statistics">
+          <div class="hero--dark-stat">
+            <span class="hero--dark-stat-value">7,000+</span>
+            <span class="hero--dark-stat-label">App integrations</span>
+          </div>
+          <div class="hero--dark-stat-divider" aria-hidden="true"></div>
+          <div class="hero--dark-stat">
+            <span class="hero--dark-stat-value">2.2M+</span>
+            <span class="hero--dark-stat-label">Active teams</span>
+          </div>
+          <div class="hero--dark-stat-divider" aria-hidden="true"></div>
+          <div class="hero--dark-stat">
+            <span class="hero--dark-stat-value">1B+</span>
+            <span class="hero--dark-stat-label">Tasks run/month</span>
+          </div>
         </div>
       </div>
     </section>
-
-    <section class="intro">
-      <div class="intro-inner">
-        <p class="intro-text">
-          Connect your marketing tools into automated workflows. Browse solution areas above or filter the use cases below.
-        </p>
-      </div>
-    </section>
-
-    <section class="pills-nav" aria-label="Solution area pages and filter">
-      <div class="filters-inner">
-        <div class="pills-wrapper">
-          <button type="button" class="pills-arrow pills-arrow--left" aria-label="Scroll pills left" title="Scroll left">
+    <section class="popular-carousel" aria-labelledby="popular-carousel-heading">
+      <div class="popular-carousel-inner">
+        <h2 id="popular-carousel-heading" class="popular-carousel-title">Most Popular Use Cases</h2>
+        <div class="popular-carousel-wrapper">
+          <button type="button" class="popular-carousel-arrow popular-carousel-arrow--left" aria-label="Scroll carousel left" title="Scroll left">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           </button>
-          <div id="pills" class="pills" role="navigation" aria-label="Solution area pages"></div>
-          <button type="button" class="pills-arrow pills-arrow--right" aria-label="Scroll pills right" title="Scroll right">
+          <div id="popular-carousel-track" class="popular-carousel-track" role="region" aria-label="Popular use cases carousel">
+            <!-- Cards injected by use-cases.js -->
+          </div>
+          <button type="button" class="popular-carousel-arrow popular-carousel-arrow--right" aria-label="Scroll carousel right" title="Scroll right">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
           </button>
         </div>
-        <div id="card-filter-wrap" class="card-filter-wrap">
-          <button type="button" id="card-filter-btn" class="card-filter-btn" aria-label="Filter use cases" aria-expanded="false" aria-haspopup="listbox" aria-controls="card-filter-menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-            <span id="card-filter-current" class="card-filter-current">All Use Cases</span>
-          </button>
-          <div id="card-filter-menu" class="card-filter-menu" role="listbox" aria-label="Filter by solution area" hidden>
-            <!-- options filled by JS -->
+        <div id="popular-carousel-progress" class="popular-carousel-progress" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Carousel position" title="Click or drag to scroll the carousel" tabindex="0">
+          <div id="popular-carousel-progress-fill" class="popular-carousel-progress-fill"></div>
+          <div id="popular-carousel-progress-thumb" class="popular-carousel-progress-thumb" aria-hidden="true"></div>
+        </div>
+        <div class="use-cases-search-wrap">
+          <label for="use-cases-search" class="use-cases-search-label">Search by role or solution</label>
+          <div class="use-cases-search-inner">
+            <span class="use-cases-search-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input type="search" id="use-cases-search" class="use-cases-search-input" placeholder="Search by role or solution…" autocomplete="off" aria-label="Search by role or solution">
           </div>
         </div>
-        <div id="card-sort-wrap" class="card-sort-wrap">
-          <button type="button" id="card-sort-btn" class="card-sort-btn" aria-label="Sort use cases" aria-expanded="false" aria-haspopup="listbox" aria-controls="card-sort-menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
-            <span id="card-sort-current" class="card-sort-current">Newest</span>
-          </button>
-          <div id="card-sort-menu" class="card-sort-menu" role="listbox" aria-label="Sort by" hidden>
-            <!-- options filled by JS -->
-          </div>
-        </div>
+        <section class="roles-grid-section" aria-labelledby="roles-grid-heading">
+          <h2 id="roles-grid-heading" class="roles-grid-title">Find use cases for your role</h2>
+          <div id="roles-page-content" class="roles-page-content"></div>
+          <nav id="roles-pagination" class="roles-pagination" aria-label="Roles pagination"></nav>
+        </section>
       </div>
     </section>
 
-    <section id="use-cases" class="use-cases" aria-label="Marketing use cases">
-      <p id="use-cases-count" class="use-cases-count" aria-live="polite"></p>
-      <div id="use-cases-grid" class="grid-inner"></div>
-      <div class="gate" aria-label="Sign up to see more">
-        <div class="gate-fade-soft" aria-hidden="true"></div>
-        <div class="gate-fade">
-          <div class="gate-cta-block">
-            <span class="gate-fade-hint">More use cases below — sign up to unlock</span>
-            <div class="gate-content">
-              <p class="gate-message">Sign up to discover and build more use cases.</p>
-              <a href="#" class="btn btn-primary gate-cta">Sign up free</a>
-            </div>
+    <section class="why-zapier" aria-labelledby="why-zapier-heading">
+      <div class="why-zapier-inner">
+        <h2 id="why-zapier-heading" class="why-zapier-title">Why teams choose Zapier</h2>
+        <div class="why-zapier-grid">
+          <div class="why-zapier-col">
+            <span class="why-zapier-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </span>
+            <h3 class="why-zapier-col-title">No code required</h3>
+            <p class="why-zapier-col-text">Build and change automations with a simple interface. Connect apps, set triggers and actions, and let workflows run without writing a single line of code.</p>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="faq-and-related">
-    <section class="faq" aria-label="Frequently asked questions">
-      <div class="faq-inner">
-        <h2 class="faq-title">Frequently asked questions</h2>
-        <div class="faq-list">
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-1" id="faq-trigger-1">
-              <span>What are marketing use cases?</span>
-              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div class="faq-panel" id="faq-1" role="region" aria-labelledby="faq-trigger-1" hidden>
-              <p>Marketing use cases are pre-built automation workflows tailored to common marketing tasks—like syncing leads to your CRM, scheduling social posts, or sending follow-up emails. Each use case can be copied and connected to your own apps.</p>
-            </div>
+          <div class="why-zapier-col">
+            <span class="why-zapier-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </span>
+            <h3 class="why-zapier-col-title">7,000+ app integrations</h3>
+            <p class="why-zapier-col-text">Connect the tools you already use—CRMs, email, spreadsheets, chat, and more. New integrations are added regularly so you can automate across your whole stack.</p>
           </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-2" id="faq-trigger-2">
-              <span>How do I filter use cases by solution area?</span>
-              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div class="faq-panel" id="faq-2" role="region" aria-labelledby="faq-trigger-2" hidden>
-              <p>Use the filter control next to the solution area pills at the top of the page. Click the filter icon, then choose a solution area (e.g. SEO, Email Marketing) to show only use cases in that category. Select “All Use Cases” to show everything.</p>
-            </div>
+          <div class="why-zapier-col">
+            <span class="why-zapier-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <h3 class="why-zapier-col-title">Trusted by millions</h3>
+            <p class="why-zapier-col-text">Join 2.2M+ teams who use Zapier to automate repetitive work. Enterprise-grade reliability and security so you can scale without the busywork.</p>
           </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-3" id="faq-trigger-3">
-              <span>Do I need to connect my apps to browse use cases?</span>
-              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div class="faq-panel" id="faq-3" role="region" aria-labelledby="faq-trigger-3" hidden>
-              <p>No. You can browse and filter use cases without signing in or connecting any apps. When you find one you want to run, you’ll be prompted to connect the relevant apps and turn the workflow on.</p>
-            </div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-4" id="faq-trigger-4">
-              <span>What do the numbers on each card mean?</span>
-              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <div class="faq-panel" id="faq-4" role="region" aria-labelledby="faq-trigger-4" hidden>
-              <p>The first number is how many people have viewed that use case. The second is how many times the template has successfully run. The third is how many people have favorited it. Hover over each for a short description.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <aside class="related-reading" aria-label="Related reading">
-      <div class="related-reading-inner">
-        <h2 class="related-reading-title">Related reading</h2>
-        <div class="blog-carousel-wrapper">
-          <button type="button" class="blog-carousel-arrow blog-carousel-arrow--left" aria-label="Scroll left" title="Scroll left">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <div id="blog-carousel-track" class="blog-carousel-track" aria-label="Related blog posts"></div>
-          <button type="button" class="blog-carousel-arrow blog-carousel-arrow--right" aria-label="Scroll right" title="Scroll right">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-        </div>
-      </div>
-    </aside>
-    </div>
-
-    <section class="pre-footer-cta" aria-label="Get started with Zapier">
-      <div class="pre-footer-cta-inner">
-        <h2 class="pre-footer-cta-title">Ready to get started?</h2>
-        <p class="pre-footer-cta-text">Join millions who use Zapier to automate repetitive tasks and get more done—no code required.</p>
-        <div class="pre-footer-cta-buttons">
-          <a href="#" class="btn btn-primary">Start free with email</a>
-          <a href="#" class="btn btn-ghost pre-footer-cta-secondary">Explore templates</a>
         </div>
       </div>
     </section>
@@ -192,7 +143,7 @@
               <li><a href="#">Features</a></li>
               <li><a href="#">Integrations</a></li>
               <li><a href="#">Pricing</a></li>
-              <li><a href="#">Use cases</a></li>
+              <li><a href="./">Use cases</a></li>
               <li><a href="#">Templates</a></li>
               <li><a href="#">Apps</a></li>
             </ul>
@@ -236,16 +187,8 @@
       </div>
     </div>
   </footer>
-
-  <div id="learn-more-modal" class="modal" aria-hidden="true" hidden>
-    <div class="modal-overlay" aria-label="Close"></div>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button type="button" class="modal-close" aria-label="Close modal">&times;</button>
-      <div id="learn-more-modal-content" class="modal-content"></div>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
-  <script src="faq.js"></script>
+  <script src="use-cases/roles-data.js"></script>
+  <script src="use-cases/roles-pagination.js"></script>
+  <script src="use-cases/use-cases.js"></script>
 </body>
 </html>

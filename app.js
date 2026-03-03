@@ -2,6 +2,14 @@
  * Marketing use cases — tagged by solution area for filter pills.
  * Taxonomy slugs match pill filters: seo, lead-management, content-marketing, etc.
  */
+
+const PATH_SEGMENTS = (typeof window !== 'undefined' && window.location.pathname || '/').replace(/\/index\.html$/i, '').split('/').filter(Boolean);
+function getBuildPageUrl(promptText) {
+  // From root use build.html; from role/solution subdir (e.g. /marketing/, /seo/) use ../build.html
+  const base = PATH_SEGMENTS.length >= 1 ? '../' : '';
+  return base + 'build.html?prompt=' + encodeURIComponent(promptText || 'Help me build an automation.');
+}
+
 const SOLUTION_AREAS = [
   { slug: 'all', label: 'All Use Cases' },
   { slug: 'seo', label: 'SEO' },
@@ -477,7 +485,10 @@ function applySolutionAreaPageCopy(slug) {
   }
 }
 
-const PILLS_CONTAINER = document.getElementById('pills');
+const SOLUTION_CARDS_ROW = document.getElementById('solution-cards-row');
+const SOLUTION_EXPAND_BTN = document.getElementById('solution-expand-btn');
+const SOLUTION_EXPAND_LABEL = document.getElementById('solution-expand-label');
+const SOLUTION_EXPAND_LIST = document.getElementById('solution-expand-list');
 const CARD_FILTER_BTN = document.getElementById('card-filter-btn');
 const CARD_FILTER_MENU = document.getElementById('card-filter-menu');
 const CARD_SORT_BTN = document.getElementById('card-sort-btn');
@@ -528,9 +539,10 @@ const RELATED_BLOG_POSTS = [
 /** Current filter and sort (used when re-rendering grid) */
 let currentFilterSlug = 'all';
 let currentSortKey = 'newest';
+let currentSearchQuery = '';
 
-/** Base path for solution area pages (e.g. "" for same dir, or "marketing/" for subdir). */
-const SOLUTION_PAGE_BASE = '';
+/** Base path for solution area pages: "" at root, "../" when in a subdir (e.g. marketing/). */
+const SOLUTION_PAGE_BASE = PATH_SEGMENTS.length >= 1 ? '../' : '';
 
 function getAreaBySlug(slug) {
   return SOLUTION_AREAS.find((a) => a.slug === slug) || null;
@@ -541,53 +553,66 @@ function getSolutionAreaHref(slug) {
   return `${SOLUTION_PAGE_BASE}${slug}/`;
 }
 
-function renderPills() {
-  if (!PILLS_CONTAINER) return;
-  const pillAreas = SOLUTION_AREAS.filter((area) => area.slug !== 'all');
-  PILLS_CONTAINER.innerHTML = pillAreas.map((area) => {
-    const href = getSolutionAreaHref(area.slug);
-    return `<a class="pill pill-link" href="${href}">${area.label}</a>`;
-  }).join('');
+/** Use case count per solution slug (for solution cards). */
+function getUseCaseCountBySolution() {
+  const counts = {};
+  SOLUTION_AREAS.forEach((a) => { if (a.slug !== 'all') counts[a.slug] = 0; });
+  USE_CASES.forEach((uc) => {
+    if (counts[uc.solutionArea] != null) counts[uc.solutionArea]++;
+  });
+  return counts;
+}
 
-  const pillsWrapper = PILLS_CONTAINER.closest('.pills-wrapper');
-  const leftArrow = pillsWrapper?.querySelector('.pills-arrow--left');
-  const rightArrow = pillsWrapper?.querySelector('.pills-arrow--right');
-  const scrollStep = 200;
+const SOLUTION_CARDS_INITIAL = 6;
 
-  function updateArrowState() {
-    if (!PILLS_CONTAINER || !leftArrow || !rightArrow) return;
-    const { scrollLeft, scrollWidth, clientWidth } = PILLS_CONTAINER;
-    leftArrow.disabled = scrollLeft <= 0;
-    rightArrow.disabled = scrollLeft >= scrollWidth - clientWidth - 2;
+function getSolutionCardIconSvg() {
+  return '<svg class="solution-card-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+}
+
+function renderSolutionCardsRow() {
+  if (!SOLUTION_CARDS_ROW) return;
+  const areas = SOLUTION_AREAS.filter((a) => a.slug !== 'all');
+  const counts = getUseCaseCountBySolution();
+  const initial = areas.slice(0, SOLUTION_CARDS_INITIAL);
+  const remaining = areas.slice(SOLUTION_CARDS_INITIAL);
+  const hasMore = remaining.length > 0;
+
+  function solutionCardHtml(area, variantIndex) {
+    const v = (variantIndex % 6) + 1;
+    return (
+      `<a href="${getSolutionAreaHref(area.slug)}" class="solution-card solution-card--v${v}">` +
+      `<span class="solution-card-icon-wrap">${getSolutionCardIconSvg()}</span>` +
+      `<span class="solution-card-name">${area.label}</span>` +
+      `<span class="solution-card-count">${counts[area.slug] ?? 0} use cases</span>` +
+      `</a>`
+    );
   }
 
-  function updatePillsEdgeMask() {
-    if (!PILLS_CONTAINER) return;
-    const { scrollLeft, scrollWidth, clientWidth } = PILLS_CONTAINER;
-    const atStart = scrollLeft <= 1;
-    const atEnd = scrollWidth - clientWidth <= 1 || scrollLeft >= scrollWidth - clientWidth - 1;
-    PILLS_CONTAINER.classList.toggle('pills--at-start', atStart);
-    PILLS_CONTAINER.classList.toggle('pills--at-end', atEnd);
-  }
+  SOLUTION_CARDS_ROW.innerHTML = initial
+    .map((area, i) => solutionCardHtml(area, i))
+    .join('');
 
-  leftArrow?.addEventListener('click', (e) => {
-    e.preventDefault();
-    PILLS_CONTAINER.scrollBy({ left: -scrollStep, behavior: 'smooth' });
-  });
-  rightArrow?.addEventListener('click', (e) => {
-    e.preventDefault();
-    PILLS_CONTAINER.scrollBy({ left: scrollStep, behavior: 'smooth' });
-  });
-  PILLS_CONTAINER.addEventListener('scroll', () => {
-    updateArrowState();
-    updatePillsEdgeMask();
-  });
-  window.addEventListener('resize', () => {
-    updateArrowState();
-    updatePillsEdgeMask();
-  });
-  updateArrowState();
-  updatePillsEdgeMask();
+  if (SOLUTION_EXPAND_BTN && SOLUTION_EXPAND_LABEL && SOLUTION_EXPAND_LIST) {
+    if (hasMore) {
+      SOLUTION_EXPAND_BTN.hidden = false;
+      SOLUTION_EXPAND_LABEL.textContent = `View all ${areas.length} solutions`;
+      SOLUTION_EXPAND_LIST.innerHTML = remaining
+        .map((area, i) => solutionCardHtml(area, SOLUTION_CARDS_INITIAL + i))
+        .join('');
+      SOLUTION_EXPAND_BTN.addEventListener('click', function toggleExpand() {
+        const expanded = SOLUTION_EXPAND_LIST.hidden === false;
+        SOLUTION_EXPAND_LIST.hidden = expanded;
+        SOLUTION_EXPAND_BTN.setAttribute('aria-expanded', !expanded);
+        SOLUTION_EXPAND_BTN.classList.toggle('solution-expand-btn--expanded', !expanded);
+        SOLUTION_EXPAND_LABEL.textContent = expanded
+          ? `View all ${areas.length} solutions`
+          : 'Show less';
+      });
+    } else {
+      SOLUTION_EXPAND_BTN.hidden = true;
+      SOLUTION_EXPAND_LIST.innerHTML = '';
+    }
+  }
 }
 
 function renderCardFilterMenu() {
@@ -733,7 +758,7 @@ function refreshGrid() {
         </div>
         <div class="card-actions">
           <div class="card-ctas">
-            <a href="#build/${uc.id}" class="btn btn-primary card-cta-primary" data-use-case-id="${uc.id}" title="Get help building this (sign in required if not logged in)">Try this</a>
+            <a href="${getBuildPageUrl('Help me build this automation: ' + uc.title)}" class="btn btn-primary card-cta-primary" data-use-case-id="${uc.id}" title="Get help building this (sign in required if not logged in)">Try this</a>
             <a href="#${uc.id}/details" class="btn card-cta-secondary" data-use-case-id="${uc.id}">Learn more</a>
           </div>
           <button type="button" class="card-share-btn" aria-label="Share this use case" title="Share" data-use-case-id="${uc.id}">
@@ -759,26 +784,41 @@ function refreshGrid() {
   updateUseCaseCount();
 }
 
-/** Update the "X use cases" text above the grid based on current filter */
+/** Update the "X use cases" text based on current filter and search */
 function updateUseCaseCount() {
   const el = document.getElementById('use-cases-count');
   if (!el) return;
-  const count = currentFilterSlug === 'all'
-    ? USE_CASES.length
-    : USE_CASES.filter((uc) => uc.solutionArea === currentFilterSlug).length;
+  let list = currentFilterSlug === 'all'
+    ? USE_CASES
+    : USE_CASES.filter((uc) => uc.solutionArea === currentFilterSlug);
+  if (currentSearchQuery.trim()) {
+    const q = currentSearchQuery.trim().toLowerCase();
+    list = list.filter((uc) => (uc.title && uc.title.toLowerCase().includes(q)) || (uc.copy && uc.copy.toLowerCase().includes(q)));
+  }
+  const count = list.length;
   el.textContent = count === 1 ? '1 use case' : `${count} use cases`;
 }
 
-/** Show/hide cards and module based on current filter (no re-render) */
+/** Show/hide cards and module based on current filter and search (no re-render) */
 function applyFilterVisibility() {
   if (!GRID_CONTAINER) return;
   const cards = GRID_CONTAINER.querySelectorAll('.card[data-solution-area]');
   const modules = GRID_CONTAINER.querySelectorAll('.grid-dynamic-module[data-solution-area="cta"]');
   const contentBlocks = GRID_CONTAINER.querySelectorAll('.grid-content-block[data-solution-area="cta"]');
   const showAll = currentFilterSlug === 'all';
+  const q = currentSearchQuery.trim().toLowerCase();
   cards.forEach((card) => {
     const slug = card.getAttribute('data-solution-area');
-    const match = showAll || slug === currentFilterSlug;
+    const filterMatch = showAll || slug === currentFilterSlug;
+    let searchMatch = true;
+    if (q && filterMatch) {
+      const id = card.getAttribute('data-use-case-id');
+      const uc = USE_CASES.find((u) => u.id === id);
+      if (uc) {
+        searchMatch = (uc.title && uc.title.toLowerCase().includes(q)) || (uc.copy && uc.copy.toLowerCase().includes(q));
+      }
+    }
+    const match = filterMatch && searchMatch;
     card.hidden = !match;
     card.style.display = match ? '' : 'none';
   });
@@ -878,7 +918,7 @@ function openLearnMoreModal(uc) {
         <span class="modal-metric"><svg class="modal-metric-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ${formatCount(proof.runs)} runs</span>
         <span class="modal-metric"><svg class="modal-metric-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> ${formatCount(proof.favorited)} favorited</span>
       </div>
-      <a href="#build/${uc.id}" class="btn btn-primary modal-build-cta">Try this</a>
+      <a href="${getBuildPageUrl('Help me build this automation: ' + uc.title)}" class="btn btn-primary modal-build-cta">Try this</a>
       <p class="modal-carousel-title">Templates</p>
       <div class="modal-carousel-wrapper">
         <button type="button" class="modal-carousel-arrow modal-carousel-arrow--left" aria-label="Scroll templates left" title="Scroll left">
@@ -889,7 +929,7 @@ function openLearnMoreModal(uc) {
             <div class="modal-template-card">
               <h3 class="modal-template-card-title">${escapeHtml(t.title)}</h3>
               <p class="modal-template-card-copy">${escapeHtml(t.copy)}</p>
-              <a href="#build/${t.id}" class="btn btn-primary modal-template-card-build">Build</a>
+              <a href="${getBuildPageUrl('Help me build this: ' + t.title)}" class="btn btn-primary modal-template-card-build">Build</a>
             </div>
           `).join('')}
         </div>
@@ -1236,12 +1276,20 @@ function init() {
     applySolutionAreaPageCopy(solutionAreaSlug);
   }
 
-  if (PILLS_CONTAINER) renderPills();
+  if (SOLUTION_CARDS_ROW) renderSolutionCardsRow();
   if (CARD_FILTER_BTN) renderCardFilterMenu();
   if (CARD_SORT_BTN) renderSortMenu();
   renderCards();
   renderBlogCarousel();
   initBlogCarousel();
+  const searchInput = document.getElementById('use-cases-search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      currentSearchQuery = searchInput.value;
+      applyFilterVisibility();
+      updateUseCaseCount();
+    });
+  }
   if (GRID_CONTAINER) {
     GRID_CONTAINER.addEventListener('click', (e) => {
       const shareBtn = e.target.closest('.card-share-btn');
